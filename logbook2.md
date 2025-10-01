@@ -19,8 +19,7 @@
 ---
 
 ## Exploit
-- SQL injection in `logout.php` via GET parameter `type`.  
-- Manual exploitation via crafted GET requests.  
+- SQL injection in `logout.php` via cookie parameter "session_id".   
 - Automation script in Python for automated data extraction.  
 - Public demonstration available in Dany Bach’s GitHub repository.
 
