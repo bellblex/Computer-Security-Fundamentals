@@ -34,7 +34,7 @@
 ---
 
 ## Correction 
-- **Patch:** Update EyesOfNetwork to patched version or apply prepared statements in `logout.php`.  
+- **Patch:** Update EyesOfNetwork to patched version.  
 - **Workaround:** Block public access to Eonweb and disable `admin_files`.  
 - **Mitigation:** Remove `NOPASSWD`, restrict `snmpd`, and implement strict input validation.  
 - **Post-patch verification:** Run PoC/SQLi scanner, attempt to retrieve `session_id`, reload `snmpd`.
