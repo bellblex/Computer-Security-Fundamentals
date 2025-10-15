@@ -96,7 +96,7 @@ Step 1 and Step 2:
 
 
 
-Step 3: Concluding the enviroment variables are inherited by the process SET-UID.However the variable LD_LIBRARY_PATH is ignored by the dynamic linker for safety.
+Step 3: Concluding some enviroment variables are inherited by the process SET-UID.However the variable LD_LIBRARY_PATH wasn't.
 
 <figure>
 <img src=t5s3.png>
