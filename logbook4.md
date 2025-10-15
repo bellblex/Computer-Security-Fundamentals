@@ -2,10 +2,10 @@
 
 Objective: Use Bash to view, create, export and remove environment variables.
 Commands:
-- printenv or env — list all environment variables.
-- printenv PWD or env | grep PWD — show a specific variable’s value.
-- export NAME=value — set and export a variable so child processes inherit it.
-- unset NAME — remove a variable from the current shell environment.
+- printenv or env - list all environment variables.
+- printenv PWD or env | grep PWD - show a specific variable’s value.
+- export NAME=value - set and export a variable so child processes inherit it.
+- unset NAME - remove a variable from the current shell environment.
 <figure>
 <img src=t1.png >
 <figcaption><strong>Figure :</strong> Printenv demo</figcaption>
@@ -166,8 +166,8 @@ On another terminal :
 
 
 <h3>Technical Explanation</h3>
-        <h4>Whats capacity leaking?</h4>
-        The open file descriptor returned by open("/etc/zzz", O_RDWR | O_APPEND), a process resource that encapsulates the kernel’s permission check and the open file state  is acquired when the process is running as root. That resource (the FD) remains valid and usable even after the process drops privileges via setuid(getuid()).
+<h4>Whats capacity leaking?</h4>
+The open file descriptor returned by open("/etc/zzz", O_RDWR | O_APPEND), a process resource that encapsulates the kernel’s permission check and the open file state  is acquired when the process is running as root. That resource (the FD) remains valid and usable even after the process drops privileges via setuid(getuid()).
 
 
 <h4>Kernel behavior that makes this possible</h4>
@@ -193,35 +193,35 @@ After setuid(getuid()), the process runs as the non‑privileged user, but opera
 
 
 <h4>Why the performed steps are sufficient for the exploit to succeed</h4>
-open("/etc/zzz", O_RDWR | O_APPEND) performed while the process EUID was root => an FD with write access is returned.
+open("/etc/zzz", O_RDWR | O_APPEND) performed while the process EUID was root makes an FD with write access is returned.
 
 
 setuid(getuid()) reduces the process UID but does not close or invalidate existing file descriptors.
 
 
-execve("/bin/sh", ...) spawns a shell that inherits the open file descriptors (unless FD_CLOEXEC was set). The shell runs as the non‑privileged user but holds the FD.
+execve("/bin/sh", ...) spawns a shell that inherits the open file descriptors (because FD_CLOEXEC was not set). The shell runs as the non‑privileged user but holds the FD.
 
 
-Using shell redirection to that FD (e.g., echo "..." >&3) writes through the already‑opened FD and appends data to /etc/zzz.
- Because the kernel granted the write access at open time, later writes through that FD succeed even though the process’ UID is non‑privileged.
+Using shell redirection to that FD writes through the already‑opened FD and appends data to /etc/zzz.
+Because the kernel granted the write access at open time, later writes through that FD succeed even though the process' UID is non‑privileged.
 
- <h2>Mitigation</h2>
- Open files only after dropping privileges
-
-
-If the program does not need to access privileged files after dropping to user privileges, delay opening privileged files until after the appropriate privileges are obtained again (if ever) or avoid opening them while root. Or better: perform privileged operations in a small, well-audited privileged helper, then drop privileges and continue.
+<h2>Mitigation</h2>
+Open files only after dropping privileges
 
 
-Close privileged file descriptors before dropping privileges
+If the program does not need to access privileged files after dropping to user privileges, delay opening privileged files until after the appropriate privileges are obtained again (if ever) or avoid opening them while root.
+
+
+Close privileged file descriptors before dropping privileges.
 
 
 Explicitly call close(fd) for any descriptor that was opened while privileged and that the unprivileged context should not keep.
 
 
-Use close‑on‑exec / FD_CLOEXEC
+Use close‑on‑exec / FD_CLOEXEC .
 
 
-Set fcntl(fd, F_SETFD, FD_CLOEXEC) when opening FDs that should not survive an execve(). This prevents FDs from being inherited across execve() calls. Note: FD_CLOEXEC does not prevent use of the FD in the same process before execve() — so closing before setuid() is preferable.
+Set fcntl(fd, F_SETFD, FD_CLOEXEC) when opening FDs that should not survive an execve(). This prevents FDs from being inherited across execve() calls. Note: FD_CLOEXEC does not prevent use of the FD in the same process before execve(),so closing before setuid() is preferable.
 
 
 Clear kernel capabilities explicitly
@@ -245,7 +245,7 @@ Keep the code that runs with elevated privileges as small and simple as possible
 Sanitize inherited resources at privilege drop
 
 
-After calling setuid(), verify that no sensitive handles, sockets, or file descriptors remain that could grant elevated access. Consider scanning /proc/self/fd and closing any undesired descriptors.
+After calling setuid(), verify that no sensitive handles, sockets, or file descriptors remain that could grant elevated access.
 
 
 
