@@ -105,6 +105,22 @@ Step 3: Concluding some enviroment variables are inherited by the process SET-UI
 
 
 <h2>Task 6: The PATH Environment Variable and Set-UID Programs</h2>
+Step1: Compile victim and make victim SUID root
+<img src=t6s3.png>
+<figcaption><strong>Figure :</strong>Task 6 Step 1</figcaption>
+<br>
+
+Step2: Point /bin/sh to a shell without the dash protection zsh
+<img src=t6s2.png>
+<figcaption><strong>Figure :</strong>Task 6 Step 2</figcaption>
+<br>
+
+Step3: Put the directory first in PATH,
+create the malicious ls and make it executable
+<img src=t6s1.png>
+<figcaption><strong>Figure :</strong>Task 6 Step 3</figcaption>
+<br>
+Conclusion: When running task6 (which calls system("ls")), the shell looked up ls via PATH and executed my script instead of /bin/ls. /tmp/pwned contains id output showing euid=0 (effective UID root), demonstrating that executing system() with a relative command name can let user-controlled PATH cause code execution with the program owner’s privileges. Modern systems mitigate this by using shells that drop privileges in Set-UID contexts.
 
 <h2>Task 8: Invoking External Programs Using system() versus execve()</h2>
 Step 1: We can comprise system integrity because of the system() function. This function passes the constructed string to the shell, so any shell metacharacters in the argument filename are interpreted. That allows the injection of shell commands which will run with the program’s effective UID, that’s root because of the SET-UID.
