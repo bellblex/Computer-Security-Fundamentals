@@ -2,7 +2,7 @@
 <h2>Enviromment Setup</h2>
 
 <figure>
-<img src=images/1.png >
+<img src=images/1.png>
 <figcaption><strong>Figure 1:</strong> Environment Setup</figcaption>
 </figure>
 
@@ -97,7 +97,7 @@ With the information from before, we adjusted the exploit.py: Added the 32-bit s
 <figcaption><strong>Figure 15:</strong> Running exploit<figcaption>
 </figure>
 
-This means that we have root privilege.
+The exploit was successful because we obtained a Shell with root acess. Based on the values obtained in GDB, we built a 517-byte payload containing a NOP sled and a 32-bit shellcode. Then when we ran "./stack-L1 < badfile", we obtained a shell with root access.The attack's success is due to correct offset, the stack being marked executable and ret pointing into the NOP sled. 
 
 <h2>Question 2</h2>
 
@@ -124,7 +124,7 @@ We observed a long sequence of 0x90 bytes, which correspond to <strong>NOP instr
 <h3>Checking the saved return address</h3>
 
 <figure>
-  <img src="images/a2.png">]
+  <img src="images/a2.png">
   <figcaption><strong>Figure 19:</strong> </figcaption>
 </figure>
 
