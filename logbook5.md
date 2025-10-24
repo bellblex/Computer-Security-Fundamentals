@@ -129,14 +129,21 @@ We observed a long sequence of 0x90 bytes, which correspond to <strong>NOP instr
 </figure>
 
 
-We then inspected the word stored at $ebp + 4 (the saved return address):
+We then inspected the word stored at <code>$ebp + 4</code> (the saved return address):
 
 <pre>(gdb) x/1xw $ebp+4
 0xffffcb6c: 0xffffcb7c
 </pre>
 
+This shows that the return address has been overwritten with <code>0xffffcb7c</code>.
 
-This shows that the return address has been overwritten to 0xffffcb7c, the same region where our shellcode starts.
+Next, we printed the computed address of the shellcode inside the buffer to confirm that it matches the overwritten return address:
+
+<pre>(gdb) p/x (void *)((char*)$1 + 200)
+$5 = 0xffffcb7c
+</pre>
+
+Both commands show the same address (<code>0xffffcb7c</code>), confirming that the saved return address now points directly to the start of the shellcode.
 
 <h3>Locating the shellcode</h3>
 <figure>
@@ -149,15 +156,16 @@ We placed the shellcode starting at offset start = 200 in the payload and verifi
 The output showed the expected 32-bit shellcode.
 
 
+
 <h3>Summary</h3>
 
 <table>
   <tr><th>Item</th><th>Value</th></tr>
   <tr><td>&buffer</td><td>0xffffcab4</td></tr>
   <tr><td>EBP</td><td>0xffffcb68</td></tr>
-  <tr><td>EBP - &buffer</td><td>180 bytes</td></tr>
-  <tr><td>Saved return address</td><td>&buffer + 184 = 0xffffcb7c</td></tr>
-  <tr><td>Shellcode start</td><td>&buffer + 200 = 0xffffcb7c</td></tr>
+  <tr><td>Offset (EBP - &buffer)</td><td>180 bytes</td></tr>
+  <tr><td>Saved return address ($ebp + 4)</td><td>0xffffcb7c</td></tr>
+  <tr><td>Shellcode start (offset 200)</td><td>0xffffcb7c</td></tr>
 </table>
 
 <h3>Conclusion</h3>
@@ -165,7 +173,7 @@ The output showed the expected 32-bit shellcode.
 The GDB inspection confirmed that:
 <ul>
   <li>The overflow correctly overwrote the saved return address.</li>
-  <li>The new return address (0xffffcb7c) points directly to the NOP-sled and shellcode region (&buffer + 200).</li>
+  <li>The new return address (0xffffcb7c) points directly to the NOP-sled and shellcode region.</li>
 </ul>
 
 When bof returns, execution jumps to this address and executes the injected shellcode, successfully demonstrating a working buffer-overflow exploit.
