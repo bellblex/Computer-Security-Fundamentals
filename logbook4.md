@@ -7,7 +7,7 @@ Commands:
 - export NAME=value - set and export a variable so child processes inherit it.
 - unset NAME - remove a variable from the current shell environment.
 <figure>
-<img src=t1.png >
+<img src=images/t1.png >
 <figcaption><strong>Figure :</strong> Printenv demo</figcaption>
 </figure>
 
@@ -20,7 +20,7 @@ To observe whether a child process created with fork() inherits the environment 
 Step 1:
 Compiling and ran the given program myprintenv.c. Only the child process printed its environment variables.
 <figure>
-<img src=t2s1.png >
+<img src=images/t2s1.png >
 <figcaption><strong>Figure :</strong>Task 2 Step 1</figcaption>
 </figure>
 
@@ -28,7 +28,7 @@ Compiling and ran the given program myprintenv.c. Only the child process printed
 Step 2: Commented out the printenv() in the child section and uncommented it in the parent section. Then recompiled and ran. Now, only the parent process printed its environment variables.
 
 <figure>
-<img src=t2s2.png>
+<img src=images/t2s2.png>
 <figcaption><strong>Figure :</strong>Task 2 Step 2</figcaption>
 </figure>
 
@@ -36,7 +36,7 @@ Step 3: Comparing both outputs:
 diff file1 file2 - Result: No difference between the two files.
 
 <figure>
-<img src=t2s3.png>
+<img src=images/t2s3.png>
 <figcaption><strong>Figure :</strong>Task 2 Step 3</figcaption>
 </figure>
 
@@ -51,14 +51,14 @@ To understand how environment variables behave when a new program is executed us
 Step 1:
 Compiled and ran the provided program myenv.c. The program executed, but since the execve() call used a NULL environment. No environment variables were displayed.
 <figure>
-<img src=t3s1.png>
+<img src=images/t3s1.png>
 <figcaption><strong>Figure :</strong>Task 3 Step 1</figcaption>
 </figure>
 Step 2:
 Modified the line to execve("/usr/bin/env", argv, environ);
 This time, the /usr/bin/env command printed all the environment variables, just like when running env directly from the shell.
 <figure>
-<img src=t3s2.png>
+<img src=images/t3s2.png>
 <figcaption><strong>Figure :</strong>Task 3 Step 2</figcaption>
 </figure>
 
@@ -75,7 +75,7 @@ Observation:
 The output displayed the full list of environment variables, the same as when running the env command directly from the shell.
 This shows that system() inherits and passes the caller’s environment to the new process.
 <figure>
-<img src=t4.png>
+<img src=images/t4.png>
 <figcaption><strong>Figure :</strong>Task 4</figcaption>
 </figure>
 
@@ -89,7 +89,7 @@ Programs executed through system() inherit the environment variables of the call
 <h2>Task 5: Environment Variable and Set-UID Programs</h2>
 Step 1 and Step 2:
 <figure>
-<img src=t5s1.png>
+<img src=images/t5s1.png>
 <figcaption><strong>Figure :</strong>Task 5 Step 1 and Step 2</figcaption>
 </figure>
 
@@ -143,7 +143,7 @@ Step 2 : This shows that the attack on Step 1 doesnt work because the execve() d
 <figcaption><strong>Figure :</strong>Task 8 Step 3</figcaption>
 </figure>
 
-Conclusion: Created a file owned by root with permissions 600. I compiled catall.c using the system() call, changed the executable’s owner to root and set the SUID bit (4755). As the unprivileged user seed, I ran the program with an argument containing shell metacharacters: ./catall "/tmp/doesnotexist; /bin/rm -f ./root_file". This caused root_file to be deleted.
+Conclusion: Created a file owned by root with permissions 600. We compiled catall.c using the system() call, changed the executable’s owner to root and set the SUID bit (4755). As the unprivileged user seed, we ran the program with an argument containing shell metacharacters: ./catall "/tmp/doesnotexist; /bin/rm -f ./root_file". This caused root_file to be deleted.
 This happened because system() builds a command string and passes it to /bin/sh -c ...; the shell parsed the metacharacters and executed the injected rm -f ./root_file with the program’s elevated privileges. The root cause is that system() invokes a shell that interprets metacharacters, whereas execve() executes the target program directly and does not perform shell parsing, so it is not vulnerable to this type of command injection.
 
 
