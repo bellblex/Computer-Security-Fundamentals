@@ -97,3 +97,25 @@ With the information from before, we adusted the exploit.py: Added the 32-bit sh
 </figure>
 
 This means that we have root privilege.
+
+<h2>Questão 2</h2>
+
+<figure>
+<img src=Captura_de_ecrã_2025-10-24_160116.png>
+</figure>
+Inspecionei o badfile com xxd; em offset 0x190 (400) aparece o shellcode (31 c0 50 68 ... ). Em offset 0xB4 (180) aparece a sequência f8 cc ff ff que foi colocada para sobrescrever o saved return address.
+<figure>
+<img src=Captura_de_ecrã_2025-10-24_160846.png>
+</figure>
+<figure>
+<img src=Captura_de_ecrã_2025-10-24_161020.png>
+</figure>
+<figure>
+<img src=Captura_de_ecrã_2025-10-24_161141.png>
+</figure>
+No GDB, após executar strcpy() dentro de bof(), &buffer foi 0xffffcab4, logo o shellcode em memória está em &buffer + 400 = 0xffffcc44.
+O saved return address localiza‑se em (ebp+4) = 0xffffcb6c, 
+após o overflow esse campo contém 0x90909090 (ver x/wx ($ebp+4)), o que confirma que o payload sobrescreveu o return address com bytes do seu NOP sled/valores.
+<br>
+<br>
+Conclusão: o overflow substituiu o saved return address por bytes do payload que apontam/estão muito próximos do início do shellcode. Ao retornar, o controlo de execução é transferido para o shellcode, permitindo a execução de /bin/sh.
