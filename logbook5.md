@@ -125,7 +125,7 @@ We observed a long sequence of 0x90 bytes, which correspond to <strong>NOP instr
 
 <figure>
   <img src="images/a2.png">
-  <figcaption><strong>Figure 19:</strong> </figcaption>
+  <figcaption><strong>Figure 19: Inspected the word stored at $ebp + 4. </strong> </figcaption>
 </figure>
 
 
@@ -148,7 +148,7 @@ Both commands show the same address (<code>0xffffcb7c</code>), confirming that t
 <h3>Locating the shellcode</h3>
 <figure>
   <img src="images/a3.png">
-  <figcaption><strong>Figure 19:</strong> </figcaption>
+  <figcaption><strong>Figure 20: </strong>  Verified shellcode starting at offset start presence.</figcaption>
 </figure>
 
 We placed the shellcode starting at offset start = 200 in the payload and verified its presence using:
