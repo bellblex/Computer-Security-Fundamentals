@@ -1,3 +1,4 @@
+<h1>Environment Variable and Set-UID Lab</h1>
 <h2>Task 1: Manipulating Environment Variables</h2>
 
 Objective: Use Bash to view, create, export and remove environment variables.
@@ -99,25 +100,25 @@ Step 1 and Step 2:
 Step 3: Concluding some enviroment variables are inherited by the process SET-UID.However the variable LD_LIBRARY_PATH wasn't.
 
 <figure>
-<img src=t5s3.png>
+<img src=images/t5s3.png>
 <figcaption><strong>Figure :</strong>Task 5 Step 3</figcaption>
 </figure>
 
 
 <h2>Task 6: The PATH Environment Variable and Set-UID Programs</h2>
 Step1: Compile victim and make victim SUID root
-<img src=t6s3.png>
+<img src=images/t6s3.png>
 <figcaption><strong>Figure :</strong>Task 6 Step 1</figcaption>
 <br>
 
 Step2: Point /bin/sh to a shell without the dash protection zsh
-<img src=t6s2.png>
+<img src=images/t6s2.png>
 <figcaption><strong>Figure :</strong>Task 6 Step 2</figcaption>
 <br>
 
 Step3: Put the directory first in PATH,
 create the malicious ls and make it executable
-<img src=t6s1.png>
+<img src=images/t6s1.png>
 <figcaption><strong>Figure :</strong>Task 6 Step 3</figcaption>
 <br>
 Conclusion: When running task6 (which calls system("ls")), the shell looked up ls via PATH and executed my script instead of /bin/ls. /tmp/pwned contains id output showing euid=0 (effective UID root), demonstrating that executing system() with a relative command name can let user-controlled PATH cause code execution with the program owner’s privileges. Modern systems mitigate this by using shells that drop privileges in Set-UID contexts.
@@ -126,20 +127,20 @@ Conclusion: When running task6 (which calls system("ls")), the shell looked up l
 Step 1: We can comprise system integrity because of the system() function. This function passes the constructed string to the shell, so any shell metacharacters in the argument filename are interpreted. That allows the injection of shell commands which will run with the program’s effective UID, that’s root because of the SET-UID.
 
 <figure>
-<img src=t8s1.png>
+<img src=images/t8s1.png>
 <figcaption><strong>Figure :</strong>Task 8 Step 1</figcaption>
 </figure>
 
 
 <figure>
-<img src=t8s12.png>
+<img src=images/t8s12.png>
 <figcaption><strong>Figure :</strong>Task 8 Step 1 Part 2</figcaption>
 </figure>
 
 
 Step 2 : This shows that the attack on Step 1 doesnt work because the execve() doesnt not invoke a shell, it doesnt interpret the character “;” , instead it passes the argument  “tmp.txt ; rm test_file.txt” to cat preventing the attack.
 <figure>
-<img src=t8s3.png>
+<img src=images/t8s3.png>
 <figcaption><strong>Figure :</strong>Task 8 Step 3</figcaption>
 </figure>
 
@@ -156,11 +157,11 @@ This happened because system() builds a command string and passes it to /bin/sh 
 cap_leak.c compilation and changed the executable permissions to root and permissions to 4755.
 Created the target fule "/etc/zzz"  with root and permission 0644  before executing the program.
 <figure>
-<img src=t9s1.png>
+<img src=images/t9s1.png>
 <figcaption><strong>Figure :</strong>Task 9 Step 1</figcaption>
 </figure>
 <figure>
-<img src=t9s2.png>
+<img src=images/t9s2.png>
 <figcaption><strong>Figure :</strong>Task 9 Step 2</figcaption>
 </figure>
 
@@ -168,7 +169,7 @@ Created the target fule "/etc/zzz"  with root and permission 0644  before execut
 
 
 <figure>
-<img src=t9s4.png>
+<img src=images/t9s4.png>
 <figcaption><strong>Figure :</strong>Task 9 Step 3</figcaption>
 </figure>
 
@@ -176,7 +177,7 @@ Created the target fule "/etc/zzz"  with root and permission 0644  before execut
 
 On another terminal :
 <figure>
-<img src=t9s5.png>
+<img src=images/t9s5.png>
 <figcaption><strong>Figure :</strong>Task 9 Step 3 on another terminal</figcaption>
 </figure>
 
