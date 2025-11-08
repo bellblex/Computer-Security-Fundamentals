@@ -1,4 +1,4 @@
-<h1>Format-String Vulnerability Lab</h1>
+<h1>Format String Attack Lab</h1>
 <h2>Environment setup</h2>
 
 We started the lab by running `sudo sysctl -w kernel.randomize_va_space=0` to disable address randomization.
