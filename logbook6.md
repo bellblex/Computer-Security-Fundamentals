@@ -77,7 +77,9 @@ with open('badfile', 'wb') as f:
 <figcaption><strong>Figure 7:</strong> Program Crash Result in Server </figcaption>
 </figure>
 
-We observed that the (^_^)(^_^) Returned properly (^_^)(^_^) line was missing from the server output for that connection, indicating the child process crashed, Task 1 succeeded.
+We observed that the (^_^)(^_^) Returned properly (^_^)(^_^) line was missing from the server output for that connection, indicating the child process crashed.
+The program crashes because the <code>%n</code> attempts to write the number of characters printed so far into an memory region controlled by us. Since the memory allocation is not done properly the program crashes.
+
 
 <h3> Task 2: Printing Out the Server Program’s Memory</h3>
 <h4> Task 2.A: Stack Data</h4>
@@ -108,7 +110,7 @@ echo -n "$format_string" | nc 10.9.0.5 9090
 <img src="images/logbook6/9.png"/>
 <figcaption><strong>Figure 9:</strong> Results os stack words print</figcaption>
 </figure>
-
+The use of <code>%x</code> was necessary to traverse the stack.
 "AAAA" is equivalent to "41414141", in hexadecimal. As we can see by the results, this appears in the 64th position. Which indicates that 64 %x specifiers are needed to print our 4 bytes from the stack data.
 
 <h4> Task 2.B: Heap Data</h4>
@@ -133,7 +135,7 @@ echo -e "$format_string" | nc 10.9.0.5 9090
 <figcaption><strong>Figure 10:</strong> Secret String Code & Result </figcaption>
 </figure>
 
-As shown, we successfully retrieved the secret string from the heap.
+As shown, we successfully retrieved the secret string from the heap  by placing the address of the string at the start of the input and using <code>%s</code>.This makes <code>printf</code>interpret it as a pointer an print the string from that location.
 
 <h3> Task 3: Launching Attack on 32-bit Program</h3>
 
