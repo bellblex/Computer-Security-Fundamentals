@@ -93,7 +93,7 @@ Initially we used <code> echo -e "%08x %08x %08x %08x" | nc 10.9.0.5 9090</code>
 </figure>
 
 
-We then realized that we needed to write code where we had payload that started with AAAA followed by 100 %x specifiers, to get the desired reult. We placed this code in the format_string variable and print it directly to the server.
+We then realized that we needed to write code where we had payload that started with AAAA followed by 100 %x specifiers, to get the desired result. We placed this code in the format_string variable and print it directly to the server.
 
 ``` 
 format_string=$(python3 - <<'PY'
@@ -139,7 +139,7 @@ As shown, we successfully retrieved the secret string from the heap  by placing 
 
 <h3> Task 3: Launching Attack on 32-bit Program</h3>
 
-Since most of the format strings constructed can be quite long, it is better to use a program to do attacks. Here we opted by cosntruct upon the given initial <code> build_string</code> template file to:
+Since most of the format strings constructed can be quite long, it is better to use a program to do attacks. Here we opted by construct upon the given initial <code> build_string</code> template file to:
 
 <h4> Task 3.A: Change the value to a different one </h4>
 
