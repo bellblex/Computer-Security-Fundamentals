@@ -26,13 +26,104 @@ For example: SUNDAd matched SUNDAY, OSaARS matched OSCARS
 </figure>
 
 <h1> Task 2: Encryption using Different Ciphers and Modes</h1>
-<figure>
-<img >
-<figcaption><strong>Figure 5:</strong> </figcaption>
-</figure>
-
 
 <figure>
-<img >
-<figcaption><strong>Figure 6:</strong> </figcaption>
+<img src = images/t9v4.png>
+<figcaption><strong>Figure 4: file plaintext.txt with more than 1000 bytes</strong> </figcaption>
 </figure>
+
+<h5>Encrypting plaintext.txt with diferent modes:</h5>
+<figure>
+<img src="images/t9v5.png">
+<figcaption><strong>Figure 5: Encryption using aes-128-ecb</strong></figcaption>
+</figure>
+
+<figure>
+<img src="images/t9v6.png">
+<figcaption><strong>Figure 6: Encryption using aes-128-cbc</strong></figcaption>
+</figure>
+
+<figure>
+<img src="images/t9v7.png">
+<figcaption><strong>Figure 7: Encryption using aes-128-ctr</strong></figcaption>
+</figure>
+<br>
+
+<h5>Decrypting the Ciphertexts</h5>
+
+<figure>
+<img src= images/t9v8.png>
+<figcaption><strong>Figure 8: Decryption of aes-128-ecb ciphertext</strong></figcaption>
+</figure>
+
+<figure>
+<img src= images/t9v9.png>
+<figcaption><strong>Figure 9: Decryption of aes-128-cbc ciphertext</strong></figcaption>
+</figure>
+
+<figure>
+<img src= images/t9v10.png>
+<figcaption><strong>Figure 10: Decryption of aes-128-ctr ciphertext</strong></figcaption>
+</figure>
+
+<h3>Flags Explanation</h3>
+
+<h4>Encryption</h4>
+<p><strong>Common to all modes:</strong></p>
+<ul>
+  <li><code>-e</code> → encrypt</li>
+  <li><code>-in</code> → input file</li>
+  <li><code>-out</code> → output ciphertext file</li>
+  <li><code>-K</code> → encryption key in hexadecimal form</li>
+  <li><code>-aes-128-*</code> → AES algorithm with specific block mode</li>
+</ul>
+
+<p><strong>Mode-specific:</strong></p>
+<ul>
+  <li><strong>ECB:</strong> does not require <code>-iv</code></li>
+  <li><strong>CBC:</strong> requires <code>-iv</code></li>
+  <li><strong>CTR:</strong> requires <code>-iv</code></li>
+</ul>
+
+<h4>Decryption</h4>
+<p>The same flags are used, except:</p>
+<ul>
+  <li><code>-e</code> is replaced by <code>-d</code> to decrypt</li>
+</ul>
+
+<h3>Differences Between the Modes</h3>
+
+<h4>AES-128-ECB</h4>
+<ul>
+  <li>Encrypts each block independently</li>
+  <li>Does not use an IV</li>
+  <li>Patterns in the plaintext remain visible in the ciphertext</li>
+  <li>Considered insecure for almost all practical purposes</li>
+</ul>
+
+<h4>AES-128-CBC</h4>
+<ul>
+  <li>Each plaintext block is XORed with the previous ciphertext block</li>
+  <li>The first block uses the IV</li>
+  <li>Padding is required to complete the final block</li>
+  <li>Errors propagate: corruption in one ciphertext block affects the next plaintext block</li>
+  <li>More secure than ECB</li>
+</ul>
+
+<h4>AES-128-CTR</h4>
+<ul>
+  <li>Turns AES into a stream cipher using a counter</li>
+  <li>No padding required</li>
+  <li>Each byte of plaintext is XORed with a keystream byte</li>
+  <li>Encryption and decryption perform the same operation (XOR)</li>
+</ul>
+
+<h3>Main Difference Between AES-128-CTR and the Block Modes (ECB/CBC)</h3>
+<p>
+The fundamental difference is that AES-128-CTR operates as a stream cipher, while ECB and CBC are block cipher modes.  
+CTR mode does not use padding, does not chain blocks, and applies XOR with a keystream, making encryption and decryption symmetric.  
+In contrast, ECB and CBC operate on 16-byte blocks, require padding, and exhibit error propagation between blocks (in the case of CBC).
+</p>
+
+<h1>Task 5: Error Propagation – Corrupted Cipher Text</h1>
+
