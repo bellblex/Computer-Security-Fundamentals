@@ -127,3 +127,94 @@ In contrast, ECB and CBC operate on 16-byte blocks, require padding, and exhibit
 
 <h1>Task 5: Error Propagation – Corrupted Cipher Text</h1>
 
+
+<h3>Preparation</h3>
+
+<p>
+The file plaintext.txt (≥ 1000 bytes), previously created in Task 2, was used for this purpose.
+As well as the encrypted aes-128 files created in task2.
+</p>
+
+
+
+<h3>Ciphertext Corruption</h3>
+
+<p>
+The instructions required modifying the byte at position 50 × G (G is the group number).
+In this case, Offset = 50 × 9 = 450 (decimal) = 0x1C2 (hex).
+</p>
+
+
+<p>
+In each cipher_*.bin file, the byte at offset 450 was replaced with 0x11 using the bless hex editor.
+</p>
+
+<h3>Decryption of Corrupted Ciphertexts</h3>
+
+<figure>
+<img src= images/t9v11.png>
+<figcaption><strong>Figure 11: Decryption of aes-128 ciphertexts</strong></figcaption>
+</figure>
+
+<h3>Comparison with the Original Plaintext</h3>
+
+<p>Visual comparison:</p>
+
+<figure>
+<img src= images/t9v12.png>
+<figcaption><strong>Figure 12: using diff</strong></figcaption>
+</figure>
+
+<p>Counting the number of differing bytes:</p>
+
+<figure>
+<img src= images/t9v13.png>
+<figcaption><strong>Figure 13: lost bytes</strong></figcaption>
+</figure>
+
+<h3>Results Per Mode</h3>
+
+<h4> AES-128-ECB</h4>
+
+<p>
+ECB encrypts each block independently.  
+Corrupting one byte of ciphertext corrupts exactly one full block during decryption (16 bytes).
+</p>
+
+<p><strong>Affected block:</strong> 0x1C0–0x1CF</p>
+
+<p><strong>Bytes lost:</strong> 16 </p>
+
+
+<h4>AES-128-CBC</h4>
+
+<p>
+In CBC decryption:
+</p>
+
+<ul>
+  <li>The corrupted ciphertext block decrypts entirely into garbage (16 bytes).</li>
+  <li>One byte of the next block becomes corrupted (due to XOR with the corrupted byte).</li>
+</ul>
+
+<p><strong>Affected block:</strong> 0x1C0–0x1CF and 0x1D2</p>
+
+<p><strong>Total bytes lost:</strong> 17</p>
+
+
+<h4>AES-128-CTR</h4>
+
+<p>
+CTR mode behaves as a stream cipher.  
+Each byte of ciphertext corresponds to one byte of plaintext independently.
+Thus, corrupting one ciphertext byte affects only one plaintext byte.
+</p>
+
+<p><strong>Affected block:</strong> 0x1C2</p>
+
+<p><strong>Total bytes lost:</strong> 1</p>
+
+
+
+
+
