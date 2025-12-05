@@ -214,7 +214,23 @@ Thus, corrupting one ciphertext byte affects only one plaintext byte.
 
 <p><strong>Total bytes lost:</strong> 1</p>
 
+<h1>Desafio</h1>
 
+<p>We used a Python script that performed a brute-force search for keys that produced texts containing the words "FAT" and "CATS".</p>
+
+<figure>
+<img src=images/t9v14.png>
+<figcaption><strong>Figure 14: python script</strong></figcaption>
+</figure>
+
+<p>The following keys were found:</p>
+
+<figure>
+<img src=images/t9v15.png>
+<figcaption><strong>Figure 15: output keys</strong></figcaption>
+</figure>
+
+<p>However, using the keys found, we were not able to decrypt any text that answered the challenge question.</p>
 
 
 
