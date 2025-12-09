@@ -214,23 +214,36 @@ Thus, corrupting one ciphertext byte affects only one plaintext byte.
 
 <p><strong>Total bytes lost:</strong> 1</p>
 
-<h1>Desafio</h1>
+<h1>Challenge</h1>
 
-<p>We used a Python script that performed a brute-force search for keys that produced texts containing the words "FAT" and "CATS".</p>
+<p>Since we had the hint “Fundamentos de Segurança Informática” and knew that the encrypted message was intended to answer the question: 
+“O que deve acontecer aos gatos gordos?”, we used this contextual information to narrow down possible keys.</p>
 
-<figure>
-<img src=images/t9v14.png>
-<figcaption><strong>Figure 14: python script</strong></figcaption>
-</figure>
-
-<p>The following keys were found:</p>
+<p>To automate the process, we created a Python script to test multiple candidate keys and observed the outputs for each key.</p>
 
 <figure>
-<img src=images/t9v15.png>
-<figcaption><strong>Figure 15: output keys</strong></figcaption>
+    <img src="images/l9_d1.png" alt="Python script">
+    <figcaption><strong>Figure 14:</strong> Output of the Python script showing decrypted messages for different keys.</figcaption>
 </figure>
 
-<p>However, using the keys found, we were not able to decrypt any text that answered the challenge question.</p>
+
+
+
+<figure>
+    <img src="images/l9_d2.png" alt="Output">
+    <figcaption><strong>Figure 15:</strong>  Script' output</figcaption>
+</figure>
+<p>The only message that produced a meaningful result was:</p>
+
+<blockquote>
+INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIMETHE
+</blockquote>
+
+<p>Although this was not a direct answer to the question, it contains part of the lyrics from Muse's Uprising , which includes the phrase “Fat cats have a heart attack.” Therefore, the challenge was successfully concluded.</p>
+
+
+
+
 
 
 
