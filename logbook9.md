@@ -219,11 +219,11 @@ Thus, corrupting one ciphertext byte affects only one plaintext byte.
 <p>Since we had the hint “Fundamentos de Segurança Informática” and knew that the encrypted message was intended to answer the question: 
 “O que deve acontecer aos gatos gordos?”, we used this contextual information to narrow down possible keys.</p>
 
-<p>To automate the process, we created a Python script to test multiple candidate keys and observed the outputs for each key.</p>
+<p>To automate the process, we created a Python script to test multiple candidate keys and observe the outputs for each. The script loops through each character in the ciphertext, selecting the corresponding key character while cycling through the key. It then computes the shift based on the key character to produce the decrypted message.</p>
 
 <figure>
     <img src="images/l9_d1.png" alt="Python script">
-    <figcaption><strong>Figure 14:</strong> Output of the Python script showing decrypted messages for different keys.</figcaption>
+    <figcaption><strong>Figure 14:</strong> Python script</figcaption>
 </figure>
 
 
@@ -231,15 +231,15 @@ Thus, corrupting one ciphertext byte affects only one plaintext byte.
 
 <figure>
     <img src="images/l9_d2.png" alt="Output">
-    <figcaption><strong>Figure 15:</strong>  Script' output</figcaption>
+    <figcaption><strong>Figure 15:</strong>  Script's  output</figcaption>
 </figure>
-<p>The only message that produced a meaningful result was:</p>
+<p>The key "FSI25" produced the only message with a meaningful result:</p>
 
 <blockquote>
 INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIMETHE
 </blockquote>
 
-<p>Although this was not a direct answer to the question, it contains part of the lyrics from Muse's Uprising , which includes the phrase “Fat cats have a heart attack.” Therefore, the challenge was successfully concluded.</p>
+<p>Although this was not a direct answer to the question, it contains part of the lyrics from Muse's Uprising , which includes the phrase “Fat cats should have a heart attack.” Therefore, the challenge was successfully concluded.</p>
 
 
 
