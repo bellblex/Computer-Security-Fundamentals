@@ -68,11 +68,11 @@ Finally we tested it.
 <img src= images/logbook10/t1_4.png>
 <figcaption><strong>Figure 5:</strong> Download URL Demonstration</figcaption>
 </figure>
-This shows that the computation was once again correct.
+This shows that the computation was correct.
 
 
 <h2>Moodle Task</h2>
-In order to experiment with the url we decided to see how the browser reacts to wrong urls.We used the previous url as a base.First we tried to change the UID to 1001.
+In order to experiment with the url we decided to see how the server reacts to wrong urls.We used the previous url as a base.First we tried to change the UID to 1001.
 <figure>
 <img src= images/logbook10/t1_5.png>
 <figcaption><strong>Figure 6:</strong> Wrong UID</figcaption>
@@ -100,16 +100,16 @@ This shows that in order for the server to accept the URL. It must have the corr
 
 <h1> Task 2: Create Padding</h1>
 
-Our message M ="793zye:myname=TiagoOliveira&uid=1003&lstcmd=1". It has a length of 45.Therefore the padding is 64-45=19 bytes including the 8 bytes for the length field.SHA256 uses 1 byte "\x80", 8 bytes for the length field in Big endian and the rest is "\x000".Therefore our length field will be: <code>"\x00\x00\x00\x00\x00\x00\x01\x68"</code>
+Our message M ="793zye:myname=TiagoOliveira&uid=1003&lstcmd=1". It has a length of 45.Therefore the padding is 64-45=19 bytes including the 8 bytes for the length field.SHA256 uses 1 byte "\x80", 8 bytes for the length field in Big endian and the rest is "\x00".Therefore our length field will be: <code>"\x00\x00\x00\x00\x00\x00\x01\x68"</code>
 
 So SHA256 was performed on the following message:
 
-"793zye:myname=TiagoOliveira&uid=1003&lstcmd=1"
-"\x80"
-"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
-"\x00\x00\x00\x00\x00\x00\x01\x68"
+<br>"793zye:myname=TiagoOliveira&uid=1003&lstcmd=1"
+<br>"\x80"
+<br>"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+<br>"\x00\x00\x00\x00\x00\x00\x01\x68"
 
-Then we  needed to change the '\x' to '%' :
+All the hexadecimal numbers in the padding need to be encoded by changing \x to % :
 <code>793zye:myname=TiagoOliveira&uid=1003&lstcmd=1%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%68</code>
 
 
@@ -128,19 +128,23 @@ Then we changed the "length_ext.c" to fit our needs as following:
 
 <figure>
 <img src= images/logbook10/code_leng.png>
-<figcaption><strong>Figure 10:</strong>T3</figcaption>
+<figcaption><strong>Figure 10:</strong>Length_ext.c</figcaption>
 </figure>
-Then we compiled and ran the code and obtained :
+Then we compiled and ran the code  :
 
 <figure>
 <img src= images/logbook10/code_compiling.png>
-<figcaption><strong>Figure 10:</strong>T3</figcaption>
+<figcaption><strong>Figure 11:</strong>Code output</figcaption>
 </figure>
+Now , we just added the output to our padded message  and pasted the resulting url on the browser. 
 
-Then we just pasted the url on the browser. 
 
 <figure>
 <img src= images/logbook10/final_t3.png>
-<figcaption><strong>Figure 10:</strong>T3</figcaption>
+<figcaption><strong>Figure 12:</strong>Task 3 Sucess</figcaption>
 </figure>
-This shows that both Task2 and 3 were sucessfull.
+
+This demonstrates that both Task 2 and Task 3 were successfully completed. The success follows from the fact that SHA-256 is vulnerable to length extension attacks: once the MAC of the original message M is known, the internal hash state after processing that message can be reused as the initial state for  additional hashing . This is what the length_ext.c  implements. By assigning c.h[i] to the values extracted from the known MAC, we can resume hashing from the server’s internal state without needing to know the secret key.
+
+It is also essential that the original message plus its padding occupy exactly 64 bytes. Because the secret key length is fixed but unknown, we simulate the processing of the first block by invoking SHA256_Update 64 times with a  filler byte. This advances the message length counter to the correct position, making the hashing state identical to the server’s state after it processes the legitimate message.
+
