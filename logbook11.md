@@ -133,10 +133,10 @@ which outputed:
 
 
 
-We can ran the command 
+We can run the command 
 <code>openssl req -in server.csr -text -noout
 </code>
-to if the the extensions were sucessfully created:
+to if the the extensions were successfully created:
 
 <figure>
 <img src= images/logbook11/image-10.png>
@@ -146,7 +146,7 @@ to if the the extensions were sucessfully created:
 
 
 <h2> Task 3: Generating a Certificate for your server</h2>
-We first uncooment the "copy_extensions" line in the "openssl.cnf".<br>
+We first uncomment the "copy_extensions" line in the "openssl.cnf".<br>
 
 
 We ran the command<code>openssl ca -config openssl.cnf -policy policy_anything \
@@ -191,7 +191,7 @@ Now when we enter the "www.tiago2025.com":
 </figure>
 
 This shows that everything is working,
-however it also shows that the site it's not secure the lock with the red symbol. this happens because our CA isn't recognized by the browser.
+however it also shows that the site it's not secure, as indicated by the lock with the red symbol. this happens because our CA isn't recognized by the browser.
 
 To fix this issue we just added our "ca.crt" to the browser's certificates
 <figure>
@@ -211,7 +211,7 @@ We can see that it was added here:
 <figcaption><strong>Figure 18:</strong> Adding our ca.crt III</figcaption>
 </figure>
 
-Now if we go to "https://tiago2025.com" we can the the green index.WHich means that the broser recognizes the certificate.
+Now if we go to "https://tiago2025.com" we can the the green index.WHich means that the browser recognizes the certificate.
 <figure>
 <img src= images/logbook11/image-18.png>
 <figcaption><strong>Figure 19:</strong>tiago2025 with https </figcaption>
