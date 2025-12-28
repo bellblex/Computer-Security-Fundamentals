@@ -1,8 +1,8 @@
 <h1>Packet Sniffing and Spoofing Lab<h1>
 
-<h1>Task 1.1: Sniffing Packets Using Scapy</h1>
+<h1>Task 1:  Using Scapy to Sniff and Spoof Packets</h1>
 
-<h2>Task 1.1A: Basic Packet Sniffing</h2>
+<h2>Task 1.1A: Sniffing Packets</h2>
 
 <h3>Setup</h3>
 <p>
@@ -185,6 +185,75 @@ subnet would be captured.
 During the experiment, only packets matching this subnet were displayed, while all other traffic
 was ignored.
 </p>
+
+
+
+
+
+
+<h1>Task 1.2: Spoofing ICMP Packets</h1>
+
+<h2>Setup</h2>
+<ul>
+  <li><strong>Attacker:</strong> runs the Scapy spoofing script and Wireshark</li>
+  <li><strong>HostB:</strong> target VM on the same LAN (10.9.0.6)</li>
+</ul>
+
+<p>
+Wireshark was started with root privileges to capture all packets on the bridge interface
+connecting the attacker VM and the target.
+</p>
+
+<h2>Spoofing Script</h2>
+
+<p>
+A simple Python script using Scapy was implemented to create and send an ICMP echo request
+with a spoofed source IP:
+</p>
+
+
+<figure>
+<img src="images/t14_1_2_script.png">
+<figcaption><strong>Figure 2: ICMP spoofing script</strong></figcaption>
+</figure>
+
+<h2>Execution</h2>
+
+<pre>
+<img src="images/t14_1_2_exec.png">
+chmod +x spoof_icmp.py
+sudo python3 spoof_icmp.py
+</pre>
+
+<p>
+The packet was sent from the attacker VM to HostB with a spoofed source IP address. Wireshark
+was used to observe the traffic on the bridge interface.
+</p>
+
+<h2>Observations in Wireshark</h2>
+
+<ul>
+  <li>ICMP Echo Request packet was captured at HostB with source IP set to <code>1.2.3.4</code>.</li>
+  <li>HostB sent an Echo Reply to the spoofed IP (<code>1.2.3.4</code>), which did not belong to the LAN, so it never reached the attacker.</li>
+  <li>The Ethernet layer still showed the actual MAC addresses on the LAN, but the IP header contained the spoofed source.</li>
+</ul>
+
+<figure>
+<img src="images/t14_1_2_wireshark.png">
+<figcaption><strong>Figure 3: ICMP Echo Request with spoofed source IP captured in Wireshark</strong></figcaption>
+</figure>
+
+<h2>Explanation</h2>
+
+<p>
+This demonstrates the basic concept of IP spoofing:
+</p>
+<ul>
+  <li>The attacker can set the source IP to an arbitrary value.</li>
+  <li>The target responds to the spoofed IP, not the actual sender.</li>
+  <li>Since the reply is sent to the spoofed IP, the attacker does not receive it directly.</li>
+</ul>
+
 
 
 
