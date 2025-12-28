@@ -173,20 +173,23 @@ demonstrating correct use of the BPF filter.
 <img src="images/t14_1_1B_net.png">
 
 <p>
-This filter captures packets whose source or destination belongs to the subnet 128.230.0.0/16.
-Since this subnet is not the local LAN, only packets routed to/from the Internet matching this
-subnet would be captured.
+To generate traffic matching this filter:
 </p>
 
+<pre>
+<img src="images/t14_1_1B_net_ping2.png">
+</pre>
+
 <figure>
-<img src="images/t14_1_1B_net_run.png">
+<img src="images/t14_1_1B_net_run2.png">
 <figcaption><strong>Figure 7: Capturing packets for subnet 128.230.0.0/16</strong></figcaption>
 </figure>
 
 <p>
-During the experiment, only packets matching this subnet were displayed, while all other traffic
-was ignored.
+This filter captures packets whose source or destination belongs to the subnet 128.230.0.0/16.
 </p>
+
+
 
 
 
