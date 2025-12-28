@@ -1,5 +1,12 @@
 <h1>Packet Sniffing and Spoofing Lab<h1>
 
+<h2>Set-Up</h2>
+<figure>
+<img src="images/t13_v1.png">
+<figcaption><strong>Figure 1: docker-compose build e  docker-compose up ></figcaption>
+</figure>
+
+
 <h1>Task 1:  Using Scapy to Sniff and Spoof Packets</h1>
 
 <h2>Task 1.1A: Sniffing Packets</h2>
