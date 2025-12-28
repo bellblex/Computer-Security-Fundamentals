@@ -196,12 +196,12 @@ was ignored.
 <h2>Setup</h2>
 <ul>
   <li><strong>Attacker:</strong> runs the Scapy spoofing script and Wireshark</li>
-  <li><strong>HostB:</strong> target VM on the same LAN (10.9.0.6)</li>
+  <li><strong>HostA:</strong> target VM on the same LAN (10.9.0.5)</li>
 </ul>
 
 <p>
 Wireshark was started with root privileges to capture all packets on the bridge interface
-connecting the attacker VM and the target.
+<code>br-3041fe3be5db</code> connecting the attacker VM and the target.
 </p>
 
 <h2>Spoofing Script</h2>
@@ -221,20 +221,18 @@ with a spoofed source IP:
 
 <pre>
 <img src="images/t14_1_2_exec.png">
-chmod +x spoof_icmp.py
-sudo python3 spoof_icmp.py
 </pre>
 
 <p>
-The packet was sent from the attacker VM to HostB with a spoofed source IP address. Wireshark
+The packet was sent from the attacker VM to HostA with a spoofed source IP address. Wireshark
 was used to observe the traffic on the bridge interface.
 </p>
 
 <h2>Observations in Wireshark</h2>
 
 <ul>
-  <li>ICMP Echo Request packet was captured at HostB with source IP set to <code>1.2.3.4</code>.</li>
-  <li>HostB sent an Echo Reply to the spoofed IP (<code>1.2.3.4</code>), which did not belong to the LAN, so it never reached the attacker.</li>
+  <li>ICMP Echo Request packet was captured at HostA with source IP set to <code>1.2.3.4</code>.</li>
+  <li>HostA sent an Echo Reply to the spoofed IP (<code>1.2.3.4</code>), which did not belong to the LAN, so it never reached the attacker.</li>
   <li>The Ethernet layer still showed the actual MAC addresses on the LAN, but the IP header contained the spoofed source.</li>
 </ul>
 
@@ -243,16 +241,92 @@ was used to observe the traffic on the bridge interface.
 <figcaption><strong>Figure 3: ICMP Echo Request with spoofed source IP captured in Wireshark</strong></figcaption>
 </figure>
 
+
+
+
+
+
+
+
+<h1>Task 1.3: Traceroute</h1>
+
+
+<h2>Setup</h2>
+
+<ul>
+  <li><strong>Attacker VM:</strong> runs Scapy scripts and Wireshark</li>
+  <li><strong>Destination:</strong> external IP address <code>8.8.8.8</code></li>
+  <li><strong>Interface:</strong> Docker bridge interface (<code>enp0s3</code>)</li>
+</ul>
+
+<h2>Scapy Script</h2>
+
+<p>
+The following script was used to send an ICMP Echo Request with a manually defined TTL value:
+</p>
+
+<figure>
+<img src="images/t14_1_3_script.png">
+<figcaption><strong>Figure 1: Scapy script used to send ICMP with TTL = 1</strong></figcaption>
+</figure>
+
+<h2>Execution</h2>
+
+<pre>
+<img src="images/t14_1_3_exec.png">
+</pre>
+
+<p>
+The script was executed several times while changing the TTL field manually.
+At the same time, ICMP traffic was observed in Wireshark.
+</p>
+
+<h2>Observations</h2>
+
+<p>
+When sending a packet with <code>TTL = 1</code>, Wireshark showed:
+</p>
+
+<ul>
+  <li>An ICMP Echo Request from the VM to <code>8.8.8.8</code> with TTL = 1.</li>
+  <li>An ICMP Echo Reply coming from the local gateway (<code>10.0.2.15</code>), instead of from an external router.</li>
+</ul>
+
+<figure>
+<img src="images/t14_1_3_wireshark.png">
+<figcaption><strong>Figure 2: ICMP Echo Request with TTL = 1 captured in Wireshark</strong></figcaption>
+</figure>
+
+<p>
+Even when increasing the TTL value, the replies observed were always coming from the local gateway
+instead of revealing multiple external routers.
+</p>
+
 <h2>Explanation</h2>
 
 <p>
-This demonstrates the basic concept of IP spoofing:
+In a typical traceroute, routers decrement the TTL field and, when it reaches zero, return an ICMP
+<em>Time Exceeded</em> message. This allows discovering each hop along the path.
 </p>
-<ul>
-  <li>The attacker can set the source IP to an arbitrary value.</li>
-  <li>The target responds to the spoofed IP, not the actual sender.</li>
-  <li>Since the reply is sent to the spoofed IP, the attacker does not receive it directly.</li>
-</ul>
+
+<p>
+However, in this experiment, the VM is connected to the Internet through a NAT/Docker gateway.
+The first hop (the gateway at <code>10.0.2.15</code>) handles the packets and replies locally, so the packets
+do not actually traverse the external Internet with decreasing TTL values.
+</p>
+
+<p>
+As a result, it was not possible to observe the real intermediate routers between the VM and 8.8.8.8.
+Only the local gateway was visible.
+</p>
+
+<p>
+Although the Scapy script correctly sent ICMP packets with a limited TTL, the network setup using
+NAT/Docker prevented the observation of multiple hops. The traceroute behavior was therefore
+limited to the local gateway.
+</p>
+
+
 
 
 
