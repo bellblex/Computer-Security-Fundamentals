@@ -16,7 +16,7 @@ The experiment was carried out in the SEED Lab environment using Docker containe
 
 <p>
 The sniffing interface corresponds to the bridge interface that connects the containers
-(e.g., <code>br-xxxxxxxxxxxx</code>), obtained using the <code>ifconfig</code> or <code>ip addr</code> command.
+<code>br-3041fe3be5db</code>, obtained using the <code>ifconfig</code> command.
 </p>
 
 <figure>
@@ -44,7 +44,6 @@ The program was made executable and run with root privileges:
 
 <pre>
 <img src="images/t14_1_1A_chmod.png">
-
 </pre>
 
 <p>
@@ -53,9 +52,12 @@ While the sniffer was running, ICMP traffic was generated from inside the contai
 
 <pre>
 <img src="images/t14_1_1A_ping.png">
-ping 10.9.0.6
 </pre>
 
+<p>
+The sniffer successfully captured ICMP Echo Request and Echo Reply packets exchanged and ARP packets
+between hostA and hostB.
+</p>
 <figure>
 <img src="images/t14_1_1A_run.png">
 <img src="images/t14_1_1A_run2.png">
@@ -63,10 +65,6 @@ ping 10.9.0.6
 <figcaption><strong>Figure 3: Sniffer running as root and capturing packets</strong></figcaption>
 </figure>
 
-<p>
-The sniffer successfully captured ICMP Echo Request and Echo Reply packets exchanged
-between hostA and hostB.
-</p>
 
 <h3>Running without Root Privileges</h3>
 
@@ -90,7 +88,7 @@ su seed
     When running without root privileges, the program failed to capture packets.
   </li>
   <li>
-    An error was observed (e.g., <em>Operation not permitted</em>) or no packets were captured.
+    An error was observed.
   </li>
 </ul>
 
@@ -108,6 +106,11 @@ Using the <code>pkt.show()</code> output, it was possible to observe the differe
   <li><strong>Ethernet</strong>: source and destination MAC addresses</li>
   <li><strong>IP</strong>: source IP (10.9.0.5), destination IP (10.9.0.6), TTL, protocol</li>
   <li><strong>ICMP</strong>: type (echo-request or echo-reply), id and sequence number</li>
+  <li><strong>Raw</strong>: payload data carried inside ICMP packets</li>
+  <li><strong>ARP</strong>: ARP request and reply packets used to resolve the MAC address associated with the destination IPv4 address</li>
+  <li><strong>ICMPv6</strong>: router solicitation messages used for IPv6 neighbor discovery</li>
+  <li><strong>UDP</strong>: transport layer protocol used for multicast DNS communication</li>
+  <li><strong>DNS (mDNS)</strong>: multicast DNS queries for local service discovery (e.g., _ftp._tcp.local, _ipp._tcp.local)</li>
 </ul>
 
 <p>
@@ -123,9 +126,7 @@ Different filters were tested by modifying the <code>filter</code> argument of t
 
 <h3>1. Capture Only ICMP Packets</h3>
 <img src="images/t14_1_1B_icmp.png">
-<pre>
-filter="icmp"
-</pre>
+
 
 <p>
 ICMP traffic was generated using:
@@ -146,20 +147,18 @@ Only ICMP Echo Request and Echo Reply packets were captured, while other traffic
 
 <h3>2. Capture TCP Packets from a Specific IP to Port 23</h3>
 <img src="images/t14_1_1B_tcp.png">
-<pre>
-filter="tcp and src host 10.9.0.5 and dst port 23"
-</pre>
+
 
 <p>
-To generate traffic matching this filter, a TCP connection attempt to port 23 (Telnet) was made:
+To generate traffic matching this filter:
 </p>
 
 <pre>
-nc 10.9.0.6 23
+<img src="images/t14_1_1B_tcp_ping.png">
 </pre>
 
 <figure>
-<img src="images/t4_1_1B_tcp_run.png">
+<img src="images/t14_1_1B_tcp_run.png">
 <figcaption><strong>Figure 6: Capturing TCP packets to destination port 23</strong></figcaption>
 </figure>
 
@@ -170,9 +169,6 @@ demonstrating correct use of the BPF filter.
 
 <h3>3. Capture Packets From or To a Particular Subnet</h3>
 <img src="images/t14_1_1B_net.png">
-<pre>
-filter="net 128.230.0.0/16"
-</pre>
 
 <p>
 This filter captures packets whose source or destination belongs to the subnet 128.230.0.0/16.
@@ -213,7 +209,7 @@ The experiment was performed using three containers in the SEED Lab environment:
 The attacker container runs a Python script using Scapy that:
 </p>
 <ul>
-  <li>Sniffs ICMP Echo Requests on the bridge interface (<code>br-...</code>)</li>
+  <li>Sniffs ICMP Echo Requests on the bridge interface (<code>br-3041fe3be5db</code>)</li>
   <li>For each request, crafts and sends an ICMP Echo Reply with spoofed source IP</li>
 </ul>
 
