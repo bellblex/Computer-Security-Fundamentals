@@ -2,8 +2,8 @@
 
 <h2>Set-Up</h2>
 <figure>
-<img src="images/t13_v1.png">
-<figcaption><strong>Figure 1: docker-compose build e  docker-compose up ></figcaption>
+<img src="images/t13v1.png">
+<figcaption><strong>Figure 1: docker-compose build e  docker-compose up </figcaption>
 </figure>
 
 
@@ -83,11 +83,6 @@ After that, the program was executed as a normal user:
 su seed
 ./sniff_1_1A.py
 </pre>
-
-<figure>
-<img src="images/t1_no_root.png">
-<figcaption><strong>Figure 4: Sniffer running without root privileges</strong></figcaption>
-</figure>
 
 <h4>Observation</h4>
 <ul>
