@@ -368,6 +368,12 @@ The attacker container runs a Python script using Scapy that:
 <figcaption><strong>Figure 1: Sniff-and-spoof script running on the attacker</strong></figcaption>
 </figure>
 
+<h2>Execution</h2>
+
+<pre>
+<img src="images/t14_1_4_exec.png">
+</pre>
+
 <h3>Experiment</h3>
 <p>
 From <strong>hostA</strong>, three different destinations were pinged, as required:
