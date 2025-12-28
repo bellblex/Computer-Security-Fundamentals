@@ -1,0 +1,339 @@
+<h1>Packet Sniffing and Spoofing Lab<h1>
+
+<h1>Task 1.1: Sniffing Packets Using Scapy</h1>
+
+<h2>Task 1.1A: Basic Packet Sniffing</h2>
+
+<h3>Setup</h3>
+<p>
+The experiment was carried out in the SEED Lab environment using Docker containers:
+</p>
+<ul>
+  <li><strong>hostA</strong> (10.9.0.5) – used to generate traffic</li>
+  <li><strong>hostB</strong> (10.9.0.6) – target host</li>
+  <li><strong>attacker / VM</strong> – runs the Scapy sniffing program</li>
+</ul>
+
+<p>
+The sniffing interface corresponds to the bridge interface that connects the containers
+(e.g., <code>br-xxxxxxxxxxxx</code>), obtained using the <code>ifconfig</code> or <code>ip addr</code> command.
+</p>
+
+<figure>
+<img src="images/t14_ifconfig.png">
+<figcaption><strong>Figure 1: Bridge interface used for sniffing</strong></figcaption>
+</figure>
+
+<h3>Sniffing Program</h3>
+
+<p>
+A simple Scapy-based sniffer was implemented to capture ICMP packets and print their
+contents using the <code>show()</code> method.
+</p>
+
+<figure>
+<img src="images/t14_1_1A_script.png">
+<figcaption><strong>Figure 2: Scapy sniffing script</strong></figcaption>
+</figure>
+
+<h3>Running with Root Privileges</h3>
+
+<p>
+The program was made executable and run with root privileges:
+</p>
+
+<pre>
+<img src="images/t14_1_1A_chmod.png">
+
+</pre>
+
+<p>
+While the sniffer was running, ICMP traffic was generated from inside the containers, for example:
+</p>
+
+<pre>
+<img src="images/t14_1_1A_ping.png">
+ping 10.9.0.6
+</pre>
+
+<figure>
+<img src="images/t14_1_1A_run.png">
+<img src="images/t14_1_1A_run2.png">
+<img src="images/t14_1_1A_run3.png">
+<figcaption><strong>Figure 3: Sniffer running as root and capturing packets</strong></figcaption>
+</figure>
+
+<p>
+The sniffer successfully captured ICMP Echo Request and Echo Reply packets exchanged
+between hostA and hostB.
+</p>
+
+<h3>Running without Root Privileges</h3>
+
+<p>
+After that, the program was executed as a normal user:
+</p>
+
+<pre>
+su seed
+./sniff_1_1A.py
+</pre>
+
+<figure>
+<img src="images/t1_no_root.png">
+<figcaption><strong>Figure 4: Sniffer running without root privileges</strong></figcaption>
+</figure>
+
+<h4>Observation</h4>
+<ul>
+  <li>
+    When running without root privileges, the program failed to capture packets.
+  </li>
+  <li>
+    An error was observed (e.g., <em>Operation not permitted</em>) or no packets were captured.
+  </li>
+</ul>
+
+<p>
+This happens because packet sniffing requires access to raw sockets, which is restricted
+to privileged users. Therefore, root privileges are required to sniff packets.
+</p>
+
+<h3>Packet Analysis</h3>
+
+<p>
+Using the <code>pkt.show()</code> output, it was possible to observe the different protocol layers:
+</p>
+<ul>
+  <li><strong>Ethernet</strong>: source and destination MAC addresses</li>
+  <li><strong>IP</strong>: source IP (10.9.0.5), destination IP (10.9.0.6), TTL, protocol</li>
+  <li><strong>ICMP</strong>: type (echo-request or echo-reply), id and sequence number</li>
+</ul>
+
+<p>
+This confirms that Scapy provides full access to packet headers at different layers.
+</p>
+
+<h2>Task 1.1B: Sniffing with BPF Filters</h2>
+
+<p>
+In this part, BPF (Berkeley Packet Filter) syntax was used to capture only specific types of packets.
+Different filters were tested by modifying the <code>filter</code> argument of the <code>sniff()</code> function.
+</p>
+
+<h3>1. Capture Only ICMP Packets</h3>
+<img src="images/t14_1_1B_icmp.png">
+<pre>
+filter="icmp"
+</pre>
+
+<p>
+ICMP traffic was generated using:
+</p>
+
+<pre>
+ping 10.9.0.6
+</pre>
+
+<figure>
+<img src="images/t14_1_1B_run.png">
+<figcaption><strong>Figure 5: Capturing only ICMP packets</strong></figcaption>
+</figure>
+
+<p>
+Only ICMP Echo Request and Echo Reply packets were captured, while other traffic was ignored.
+</p>
+
+<h3>2. Capture TCP Packets from a Specific IP to Port 23</h3>
+<img src="images/t14_1_1B_tcp.png">
+<pre>
+filter="tcp and src host 10.9.0.5 and dst port 23"
+</pre>
+
+<p>
+To generate traffic matching this filter, a TCP connection attempt to port 23 (Telnet) was made:
+</p>
+
+<pre>
+nc 10.9.0.6 23
+</pre>
+
+<figure>
+<img src="images/t4_1_1B_tcp_run.png">
+<figcaption><strong>Figure 6: Capturing TCP packets to destination port 23</strong></figcaption>
+</figure>
+
+<p>
+The sniffer captured only TCP packets coming from 10.9.0.5 with destination port 23,
+demonstrating correct use of the BPF filter.
+</p>
+
+<h3>3. Capture Packets From or To a Particular Subnet</h3>
+<img src="images/t14_1_1B_net.png">
+<pre>
+filter="net 128.230.0.0/16"
+</pre>
+
+<p>
+This filter captures packets whose source or destination belongs to the subnet 128.230.0.0/16.
+Since this subnet is not the local LAN, only packets routed to/from the Internet matching this
+subnet would be captured.
+</p>
+
+<figure>
+<img src="images/t14_1_1B_net_run.png">
+<figcaption><strong>Figure 7: Capturing packets for subnet 128.230.0.0/16</strong></figcaption>
+</figure>
+
+<p>
+During the experiment, only packets matching this subnet were displayed, while all other traffic
+was ignored.
+</p>
+
+
+
+
+
+
+
+
+
+<h1>Task 1.4: Sniffing and-then Spoofing</h1>
+
+<h3>Setup</h3>
+<p>
+The experiment was performed using three containers in the SEED Lab environment:
+</p>
+<ul>
+  <li><strong>hostA</strong> (10.9.0.5) → acts as the user machine sending ping requests</li>
+  <li><strong>attacker</strong> → runs in host network mode and executes the sniff-and-spoof program</li>
+</ul>
+
+<p>
+The attacker container runs a Python script using Scapy that:
+</p>
+<ul>
+  <li>Sniffs ICMP Echo Requests on the bridge interface (<code>br-...</code>)</li>
+  <li>For each request, crafts and sends an ICMP Echo Reply with spoofed source IP</li>
+</ul>
+
+<figure>
+<img src="images/t14_1_4_script.png">
+<figcaption><strong>Figure 1: Sniff-and-spoof script running on the attacker</strong></figcaption>
+</figure>
+
+<h3>Experiment</h3>
+<p>
+From <strong>hostA</strong>, three different destinations were pinged, as required:
+</p>
+<ul>
+  <li><code>1.2.3.4</code> – non-existing host on the Internet</li>
+  <li><code>10.9.0.99</code> – non-existing host on the local LAN</li>
+  <li><code>8.8.8.8</code> – existing host on the Internet</li>
+</ul>
+
+<hr>
+
+<h3>Case 1: ping 1.2.3.4 (Non-existing Internet host)</h3>
+
+<figure>
+<img src="images/t14_ping_1234.png">
+<figcaption><strong>Figure 2: Ping to 1.2.3.4 from hostA</strong></figcaption>
+</figure>
+
+<figure>
+<img src="images/t14_wireshark_1234.png">
+<figcaption><strong>Figure 3: Wireshark capture showing spoofed reply from 1.2.3.4</strong></figcaption>
+</figure>
+
+<p>
+Although 1.2.3.4 does not exist, the ping command on hostA received Echo Replies. Wireshark shows ICMP
+Echo Requests sent from 10.9.0.5 to 1.2.3.4 and Echo Replies apparently coming from 1.2.3.4 back to hostA.
+These replies were generated by the attacker.
+</p>
+
+<p>
+This demonstrates that the sniff-and-spoof program successfully captured the Echo Requests and forged
+Echo Replies, making a non-existing Internet host appear alive.
+</p>
+
+<hr>
+
+<h3>Case 2: ping 10.9.0.99 (Non-existing LAN host)</h3>
+
+<figure>
+<img src="images/t14_ping_1099.png">
+<figcaption><strong>Figure 4: Ping to 10.9.0.99 from hostA showing destination unreachable</strong></figcaption>
+</figure>
+
+<p>
+When pinging 10.9.0.99, the command reported <em>Destination Host Unreachable</em>. This is because the
+destination is in the same LAN, so hostA first tries to resolve its MAC address using ARP. Since no host
+has the IP 10.9.0.99, no ARP reply is received.
+</p>
+
+<p>
+As a result, the ICMP Echo Request is never sent, and therefore the attacker cannot sniff any ICMP packet
+to spoof a reply. This explains why the attack fails in this case.
+</p>
+
+<hr>
+
+<h3>Case 3: ping 8.8.8.8 (Existing Internet host)</h3>
+
+<figure>
+<img src="images/t14_ping_8888.png">
+<figcaption><strong>Figure 5: Ping to 8.8.8.8 from hostA with duplicate replies</strong></figcaption>
+</figure>
+
+<figure>
+<img src="images/t14_script_8888.png">
+<figcaption><strong>Figure 6: Attacker capturing Echo Requests and sending spoofed replies</strong></figcaption>
+</figure>
+
+<figure>
+<img src="images/t14_wireshark_8888.png">
+<figcaption><strong>Figure 3: Wireshark capture showing spoofed reply from 8.8.8.8</strong></figcaption>
+</figure>
+
+<p>
+When pinging 8.8.8.8, hostA received replies as expected, since 8.8.8.8 is a real Internet host.
+However, the output shows <em>DUP!</em> messages, meaning duplicate replies were received.
+</p>
+
+<p>
+This happens because the attacker immediately sends a spoofed Echo Reply pretending to be 8.8.8.8,
+while the real reply from 8.8.8.8 also arrives later. Therefore, hostA receives two replies for each request:
+one forged and one legitimate.
+</p>
+
+<p>
+This confirms that the attacker is able to spoof replies even when the real host exists.
+</p>
+
+<hr>
+
+<h3>Observations and Explanation</h3>
+
+<ul>
+  <li>
+    For Internet destinations (1.2.3.4 and 8.8.8.8), ICMP Echo Requests are always sent to the router,
+    allowing the attacker to sniff them and spoof replies.
+  </li>
+  <li>
+    For a non-existing LAN host (10.9.0.99), ARP resolution fails, so no ICMP packet is sent and the
+    attacker cannot perform the spoofing.
+  </li>
+  <li>
+    The presence of duplicate replies when pinging 8.8.8.8 shows both spoofed and real responses.
+  </li>
+</ul>
+
+<h3>Conclusion</h3>
+
+<p>
+This task demonstrates that by combining packet sniffing and spoofing, an attacker can make any
+Internet host appear alive to a victim. However, the attack fails for non-existing hosts in the local
+network due to the dependency on ARP for MAC address resolution. The experiment highlights the
+importance of understanding both ARP and routing behavior in network security.
+</p>
